@@ -4,34 +4,42 @@ import Credentials from "next-auth/providers/credentials";
 export const { handlers, signIn, signOut, auth } = NextAuth({
   providers: [
     Credentials({
-      name: "credentials",
       credentials: {
         email: { label: "이메일", type: "email" },
         password: { label: "비밀번호", type: "password" },
       },
       async authorize(credentials) {
-        // 실제 프로덕션에서는 DB에서 사용자를 조회하고
-        // 비밀번호를 bcrypt로 검증해야 합니다.
-        // 여기서는 간단한 예시로 하드코딩합니다.
-        if (
-          credentials.email === "user@example.com" &&
-          credentials.password === "password123"
-        ) {
-          return {
-            id: "1",
-            name: "홍길동",
-            email: "user@example.com",
-          };
-        }
-        // null을 반환하면 로그인 실패
-        return null;
+        // DB에서 사용자 조회 (예시)
+        const user = await getUserByEmail(credentials.email as string);
+        if (!user) return null;
+
+        return {
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          role: user.role, // 커스텀 필드
+        };
       },
     }),
   ],
-  pages: {
-    signIn: "/login", // 커스텀 로그인 페이지 경로
+  callbacks: {
+    // JWT 생성/갱신 시 호출
+    async jwt({ token, user }) {
+      if (user) {
+        // 최초 로그인 시 user 객체가 존재
+        token.id = user.id;
+        token.role = (user as { role?: string }).role;
+      }
+      return token;
+    },
+    // 세션 객체 생성 시 호출
+    async session({ session, token }) {
+      if (token) {
+        session.user.id = token.id as string;
+        session.user.role = token.role as string;
+      }
+      return session;
+    },
   },
-  session: {
-    strategy: "jwt", // JWT 전략 사용
-  },
+  session: { strategy: "jwt" },
 });
