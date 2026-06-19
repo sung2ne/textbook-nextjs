@@ -1,30 +1,34 @@
-// Server Component
-import PostCard from '@/components/PostCard'; // Client Component
-
 interface Post {
   id: number;
   title: string;
   excerpt: string;
-  publishedAt: string; // Date를 string으로 변환해서 전달
+  author: string;
+}
+
+async function getPosts(): Promise<Post[]> {
+  const res = await fetch('https://jsonplaceholder.typicode.com/posts');
+
+  if (!res.ok) {
+    throw new Error(`게시글을 가져오지 못했습니다: ${res.status}`);
+  }
+
+  return res.json();
 }
 
 export default async function PostsPage() {
-  const posts: Post[] = await fetch('https://api.example.com/posts').then(
-    (r) => r.json()
-  );
+  const posts = await getPosts();
 
   return (
-    <div>
-      {posts.map((post) => (
-        // ✅ 숫자, 문자열, 객체(직렬화 가능한), 배열은 prop으로 전달 가능
-        <PostCard
-          key={post.id}
-          id={post.id}
-          title={post.title}
-          excerpt={post.excerpt}
-          publishedAt={post.publishedAt} // string으로 이미 변환됨
-        />
-      ))}
-    </div>
+    <main>
+      <h1>게시글 목록</h1>
+      <ul>
+        {posts.slice(0, 10).map((post) => (
+          <li key={post.id}>
+            <h2>{post.title}</h2>
+            <p>{post.body}</p>
+          </li>
+        ))}
+      </ul>
+    </main>
   );
 }
