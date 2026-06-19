@@ -1,60 +1,67 @@
-import { getAllPosts, getPostBySlug } from "@/lib/posts";
+import { prisma } from "@/lib/prisma";
+import { auth } from "@/auth";
 import { notFound } from "next/navigation";
-import type { Metadata } from "next";
+import { CommentList } from "@/components/CommentList";
+import { CommentForm } from "@/components/CommentForm";
+import { DeletePostButton } from "@/components/DeletePostButton";
+import Link from "next/link";
+import { Suspense } from "react";
 
-type Props = {
-  params: Promise<{ slug: string }>;
-};
-
-// SSG: 빌드 시 모든 slug를 미리 생성
-export async function generateStaticParams() {
-  const posts = getAllPosts();
-  return posts.map((post) => ({ slug: post.slug }));
-}
-
-// 동적 메타데이터
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params;
-  const post = await getPostBySlug(slug);
-
-  if (!post) {
-    return { title: "글을 찾을 수 없습니다" };
-  }
-
-  return {
-    title: post.title,
-    description: post.description,
-  };
-}
+type Props = { params: Promise<{ slug: string }> };
 
 export default async function PostPage({ params }: Props) {
   const { slug } = await params;
-  const post = await getPostBySlug(slug);
 
-  if (!post) {
-    notFound();
-  }
+  const post = await prisma.post.findUnique({
+    where: { slug },
+    include: { author: { select: { id: true, name: true } } },
+  });
+
+  if (!post) notFound();
+
+  const session = await auth();
+  const isAuthor = session?.user?.id === post.author.id;
 
   return (
     <article className="container mx-auto px-4 py-12 max-w-3xl">
       <header className="mb-8">
-        <h2 className="text-4xl font-bold mb-4">{post.title}</h2>
-        <p className="text-gray-500">{post.date}</p>
-        <div className="flex gap-2 mt-3">
-          {post.tags.map((tag) => (
-            <span
-              key={tag}
-              className="px-2 py-1 bg-blue-50 text-blue-700 text-xs rounded"
-            >
-              {tag}
-            </span>
-          ))}
+        <div className="flex items-start justify-between">
+          <h2 className="text-3xl font-bold">{post.title}</h2>
+          {isAuthor && (
+            <div className="flex gap-2 ml-4 flex-shrink-0">
+              <Link
+                href={`/posts/${slug}/edit`}
+                className="px-3 py-1 text-sm bg-gray-100 rounded hover:bg-gray-200"
+              >
+                수정
+              </Link>
+              <DeletePostButton postId={post.id} />
+            </div>
+          )}
         </div>
+        <p className="text-gray-500 mt-2">
+          {post.author.name} ·{" "}
+          {new Date(post.createdAt).toLocaleDateString("ko-KR")}
+        </p>
       </header>
-      <div
-        className="prose prose-lg max-w-none"
-        dangerouslySetInnerHTML={{ __html: post.contentHtml }}
-      />
+
+      <div className="prose prose-lg max-w-none mb-12">
+        {post.content}
+      </div>
+
+      <section className="border-t pt-8">
+        <h3 className="text-xl font-semibold mb-6">댓글</h3>
+        <div className="mb-6">
+          <CommentForm postId={post.id} />
+        </div>
+        <Suspense
+          fallback={
+            <div className="text-sm text-gray-500">댓글 불러오는 중...</div>
+          }
+        >
+          <CommentList postId={post.id} postSlug={slug} />
+        </Suspense>
+      </section>
     </article>
   );
 }
