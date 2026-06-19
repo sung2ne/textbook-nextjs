@@ -1,35 +1,21 @@
-interface Post {
-  slug: string;
-  title: string;
-  content: string;
-  author: string;
-  publishedAt: string;
-}
-
-export async function generateStaticParams() {
-  const posts: Post[] = await fetch('https://api.example.com/posts').then(
-    (r) => r.json()
-  );
-
-  return posts.map((post) => ({
-    slug: post.slug,
-  }));
-}
+import { notFound } from 'next/navigation';
 
 interface Props {
   params: Promise<{ slug: string }>;
 }
 
-async function getPost(slug: string): Promise<Post> {
-  const res = await fetch(`https://api.example.com/posts/${slug}`, {
-    cache: 'force-cache',
-  });
-  return res.json();
-}
-
 export default async function PostPage({ params }: Props) {
   const { slug } = await params;
-  const post = await getPost(slug);
+
+  const res = await fetch(`https://api.example.com/posts/${slug}`, {
+    cache: 'no-store',
+  });
+
+  if (res.status === 404) {
+    notFound(); // 404 페이지로 이동
+  }
+
+  const post = await res.json();
 
   return (
     <article>
