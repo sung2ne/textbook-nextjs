@@ -2,16 +2,15 @@ interface Post {
   id: number;
   title: string;
   excerpt: string;
-  author: string;
 }
 
 async function getPosts(): Promise<Post[]> {
-  const res = await fetch('https://jsonplaceholder.typicode.com/posts');
-
-  if (!res.ok) {
-    throw new Error(`게시글을 가져오지 못했습니다: ${res.status}`);
-  }
-
+  const res = await fetch('https://api.example.com/posts', {
+    next: {
+      revalidate: 3600,
+      tags: ['posts'], // "posts" 태그를 붙임
+    },
+  });
   return res.json();
 }
 
@@ -19,16 +18,14 @@ export default async function PostsPage() {
   const posts = await getPosts();
 
   return (
-    <main>
-      <h1>게시글 목록</h1>
-      <ul>
-        {posts.slice(0, 10).map((post) => (
-          <li key={post.id}>
-            <h2>{post.title}</h2>
-            <p>{post.body}</p>
-          </li>
-        ))}
-      </ul>
-    </main>
+    <div>
+      <h1>블로그</h1>
+      {posts.map((post) => (
+        <article key={post.id}>
+          <h2>{post.title}</h2>
+          <p>{post.excerpt}</p>
+        </article>
+      ))}
+    </div>
   );
 }

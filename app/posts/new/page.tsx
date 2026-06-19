@@ -5,15 +5,9 @@ export default function NewPostPage() {
     <div>
       <h1>새 글 작성</h1>
       <form action={createPost}>
-        <div>
-          <label htmlFor="title">제목</label>
-          <input id="title" name="title" type="text" required />
-        </div>
-        <div>
-          <label htmlFor="content">내용</label>
-          <textarea id="content" name="content" required />
-        </div>
-        <button type="submit">저장</button>
+        <input name="title" placeholder="제목" required />
+        <textarea name="content" placeholder="내용" required />
+        <button type="submit">게시</button>
       </form>
     </div>
   );
