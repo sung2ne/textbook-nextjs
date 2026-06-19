@@ -1,8 +1,5 @@
 export default function HomePage() {
-  return (
-    <main>
-      <h1>안녕하세요</h1>
-      <p>Next.js로 만든 첫 번째 페이지입니다.</p>
-    </main>
-  );
+  console.log('이 로그는 어디에 찍힐까요?');
+
+  return <h1>안녕하세요</h1>;
 }
