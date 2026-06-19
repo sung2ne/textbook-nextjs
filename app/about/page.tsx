@@ -1,8 +1,16 @@
-export default function AboutPage() {
+async function getCompanyInfo() {
+  const res = await fetch('https://api.example.com/company', {
+    cache: 'force-cache', // 기본값이므로 생략 가능
+  });
+  return res.json();
+}
+
+export default async function AboutPage() {
+  const info = await getCompanyInfo();
   return (
-    <main>
-      <h1>소개</h1>
-      <p>저희 서비스에 대해 알아보세요.</p>
-    </main>
+    <div>
+      <h1>{info.name}</h1>
+      <p>{info.description}</p>
+    </div>
   );
 }
