@@ -1,11 +1,6 @@
 // Server Component
-import ClientWrapper from '@/components/ClientWrapper';
-import ServerContent from '@/components/ServerContent'; // Server Component
+import Button from '@/components/Button';
 
 export default function Page() {
-  return (
-    <ClientWrapper>
-      <ServerContent /> {/* ✅ children으로 전달 */}
-    </ClientWrapper>
-  );
+  return <Button label="클릭하세요" />; // ✅ 문자열은 직렬화 가능
 }
