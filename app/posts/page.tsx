@@ -1,14 +1,17 @@
-import type { Metadata } from 'next';
+// "use client"가 없으면 Server Component
 
-export const metadata: Metadata = {
-  title: '블로그 목록 | My Blog',
-  description: '최신 블로그 게시글을 확인하세요.',
-};
+export default async function PostsPage() {
+  // 이 코드는 서버에서 실행됩니다
+  // 데이터베이스에 직접 접근하거나 API를 호출할 수 있습니다
+  const posts = await fetch('https://api.example.com/posts').then((r) =>
+    r.json()
+  );
 
-export default function PostsPage() {
   return (
-    <div>
-      <h1>블로그</h1>
-    </div>
+    <ul>
+      {posts.map((post: { id: number; title: string }) => (
+        <li key={post.id}>{post.title}</li>
+      ))}
+    </ul>
   );
 }
