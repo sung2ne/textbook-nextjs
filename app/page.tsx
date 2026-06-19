@@ -1,5 +1,11 @@
-export default function HomePage() {
-  console.log('이 로그는 어디에 찍힐까요?');
+// Server Component
+import ClientWrapper from '@/components/ClientWrapper';
+import ServerContent from '@/components/ServerContent'; // Server Component
 
-  return <h1>안녕하세요</h1>;
+export default function Page() {
+  return (
+    <ClientWrapper>
+      <ServerContent /> {/* ✅ children으로 전달 */}
+    </ClientWrapper>
+  );
 }
