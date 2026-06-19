@@ -1,9 +1,48 @@
 services:
   app:
-    image: my-blog-app
-    environment:
-      - DATABASE_URL=${DATABASE_URL}  # 호스트의 환경변수를 전달
-      - AUTH_SECRET=${AUTH_SECRET}
-      - NODE_ENV=production
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: my-blog-app
+    restart: unless-stopped
     ports:
       - "3000:3000"
+    environment:
+      - DATABASE_URL=postgresql://blogs:password@db:5432/myblog
+      - AUTH_SECRET=${AUTH_SECRET}
+      - NODE_ENV=production
+    volumes:
+      - ./content:/app/content    # 콘텐츠 볼륨 마운트
+      - ./uploads:/app/public/uploads
+      - next_cache:/app/.next/cache
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - internal
+
+  db:
+    image: postgres:16-alpine
+    container_name: my-blog-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: myblog
+      POSTGRES_USER: blogs
+      POSTGRES_PASSWORD: password
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U blogs -d myblog"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - internal
+
+volumes:
+  pg_data:
+  next_cache:
+
+networks:
+  internal:
+    driver: bridge
